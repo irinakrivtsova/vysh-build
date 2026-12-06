@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отчёт о проверке · ВышBuild</title>
+  <link rel="stylesheet" href="./report.css">
+  <script defer src="./report.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <span class="brand"><b aria-hidden="true">В</b> ВышBuild</span>
+      <a href="/docs/">Swagger UI ↗</a>
+    </div>
+  </header>
+  <main>
+    <h1>Отчёт о проверке</h1>
+    <form>
+      <label for="artifact">Идентификатор артефакта</label>
+      <div class="search">
+        <input id="artifact" name="artifact_id" placeholder="artifact-…" required autocomplete="off" spellcheck="false" aria-describedby="hint">
+        <button>Показать отчёт</button>
+      </div>
+      <p id="hint">Скопируйте <code>artifact_id</code> из ответа на загрузку работы.</p>
+    </form>
+    <p id="message" role="status"></p>
+    <article id="report" hidden aria-labelledby="outcome">
+      <div class="result">
+        <span id="icon" aria-hidden="true"></span>
+        <div><h2 id="outcome" tabindex="-1"></h2><p id="reason"></p></div>
+      </div>
+      <dl>
+        <div><dt>Задание</dt><dd id="assignment"></dd></div>
+        <div><dt>Время проверки</dt><dd><time id="checked"></time></dd></div>
+        <div><dt>Артефакт</dt><dd><code id="report-id"></code></dd></div>
+      </dl>
+    </article>
+  </main>
+</body>
+</html>

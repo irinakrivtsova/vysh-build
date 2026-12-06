@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #172a40;
+  background: #f5f7fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+header { background: white; border-bottom: 1px solid #d5dce3; }
+.bar, main { width: min(760px, calc(100% - 40px)); margin: auto; }
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 720; }
+.brand b { background: #204cbc; color: white; padding: 2px 9px; border-radius: 6px; }
+a { color: #234cae; text-underline-offset: 4px; }
+main { padding: clamp(32px, 8vh, 80px) 0; }
+h1 { margin: 0 0 28px; font-size: clamp(32px, 6vw, 52px); line-height: 1.1; letter-spacing: -.04em; }
+form, article { background: white; border: 1px solid #d5dce3; border-radius: 12px; }
+form { padding: clamp(18px, 4vw, 30px); }
+label { display: block; font-weight: 650; margin-bottom: 10px; }
+.search { display: flex; gap: 10px; }
+input, button { border-radius: 6px; padding: 11px 15px; font-size: 1rem; }
+input { flex: 1; min-width: 0; font-family: monospace; border: 1px solid #98a7b7; }
+button { cursor: pointer; border: 0; background: #204cbc; color: white; font-weight: 650; }
+button:hover { background: #163888; }
+:focus-visible { outline: 3px solid #5478d1; outline-offset: 3px; }
+#hint, dt { color: #506174; font-size: .9rem; }
+#hint { margin: 12px 0 0; }
+#message { margin: 18px 0; }
+#message:empty { margin: 0; }
+#message[data-error] { color: #982c35; }
+article { margin-top: 20px; overflow: hidden; }
+.result { display: flex; gap: 16px; padding: 24px; align-items: flex-start; }
+[data-status="passed"] .result { background: #e7f5eb; color: #185632; }
+[data-status="failed"] .result { background: #fbecec; color: #812c30; }
+#icon { border: 2px solid currentColor; border-radius: 50%; width: 30px; line-height: 26px; flex: none; text-align: center; font-weight: bold; }
+h2 { margin: 0; font-size: 22px; }
+#reason { margin: 4px 0 0; overflow-wrap: anywhere; }
+dl { margin: 0; padding: 8px 24px; }
+dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: baseline; padding: 14px 0; }
+dl div + div { border-top: 1px solid #e8ebef; }
+dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .search { flex-direction: column; }
+  dl div { grid-template-columns: 1fr; gap: 2px; }
+}

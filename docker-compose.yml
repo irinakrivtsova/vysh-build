@@ -1,0 +1,37 @@
+services:
+  file-store:
+    build:
+      context: .
+      dockerfile: cmd/file-store/Dockerfile
+    volumes:
+      - artifacts:/app/artifacts
+      - submissions:/app/submissions
+
+  file-analysis:
+    build:
+      context: .
+      dockerfile: cmd/file-analysis/Dockerfile
+    environment:
+      STORE_URL: http://file-store:8081
+    depends_on:
+      - file-store
+    volumes:
+      - reports:/app/reports
+
+  gateway:
+    build:
+      context: .
+      dockerfile: cmd/gateway/Dockerfile
+    environment:
+      STORE_URL: http://file-store:8081
+      ANALYSIS_URL: http://file-analysis:8082
+    depends_on:
+      - file-store
+      - file-analysis
+    ports:
+      - "8080:8080"
+
+volumes:
+  artifacts:
+  submissions:
+  reports:

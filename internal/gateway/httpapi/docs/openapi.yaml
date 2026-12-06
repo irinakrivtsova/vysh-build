@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: ВышBuild Gateway
+  description: После загрузки скопируйте artifact_id и [откройте карточку отчёта](/ui/).
+  version: 1.0.0
+servers:
+  - url: /
+paths:
+  /submissions:
+    post:
+      operationId: submit
+      summary: Сохранить работу и дождаться проверки
+      description: >
+        Лимит всей multipart-формы составляет 10 МиБ. Если файл сохранён,
+        но Analysis вернул ошибку, ответ содержит artifact_id.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [student, assignment_id, file]
+              properties:
+                student:
+                  type: string
+                  example: Иван
+                assignment_id:
+                  type: string
+                  example: hw-1
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Файл и отчёт сохранены. Статус отчёта может быть passed или failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          description: Запрос превышает лимит загрузки.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+  /submissions/{artifact_id}/report:
+    get:
+      operationId: getReport
+      summary: Получить отчёт по одной сдаче
+      parameters:
+        - in: path
+          name: artifact_id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Сохранённый отчёт.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BuildReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+  /assignments/{assignment_id}/reports:
+    get:
+      operationId: summarizeAssignment
+      summary: Получить сводку по всем сдачам задания
+      parameters:
+        - in: path
+          name: assignment_id
+          required: true
+          schema:
+            type: string
+          example: hw-1
+      responses:
+        '200':
+          description: Сводка со списком сдач и счётчиками статусов.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '504':
+          $ref: '#/components/responses/Timeout'
+components:
+  responses:
+    BadRequest:
+      description: Некорректные данные запроса.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Артефакт или отчёт не найден.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadGateway:
+      description: Другой сервис вернул неожиданный ответ.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unavailable:
+      description: Другой сервис недоступен.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            storeDown:
+              value:
+                error: File Store is unavailable
+            analysisDownAfterUpload:
+              value:
+                error: File Analysis is unavailable
+                artifact_id: artifact-5c7be74acafef4e99010a109b5550775
+    Timeout:
+      description: Другой сервис не ответил вовремя.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        artifact_id:
+          type: string
+          description: ID файла, который уже успел сохранить Store при загрузке.
+    BuildReport:
+      type: object
+      required: [artifact_id, assignment_id, status, success, reason, checked_at]
+      properties:
+        artifact_id:
+          type: string
+        assignment_id:
+          type: string
+        status:
+          type: string
+          enum: [passed, failed]
+        success:
+          type: boolean
+        reason:
+          type: string
+        checked_at:
+          type: string
+          format: date-time
+    SubmissionResult:
+      type: object
+      required: [artifact_id, report]
+      properties:
+        artifact_id:
+          type: string
+        report:
+          $ref: '#/components/schemas/BuildReport'
+    SubmissionSummary:
+      type: object
+      required: [artifact_id, student, assignment_id, submitted_at, original_name, size, status, success]
+      properties:
+        artifact_id:
+          type: string
+        student:
+          type: string
+        assignment_id:
+          type: string
+        submitted_at:
+          type: string
+          format: date-time
+        original_name:
+          type: string
+        size:
+          type: integer
+          format: int64
+          description: Размер артефакта в байтах.
+        status:
+          type: string
+          enum: [passed, failed, not_analyzed]
+        success:
+          type: boolean
+          nullable: true
+          description: null для сдачи без отчёта.
+        reason:
+          type: string
+        checked_at:
+          type: string
+          format: date-time
+    AssignmentSummary:
+      type: object
+      required: [assignment_id, total, passed, failed, not_analyzed, submissions]
+      properties:
+        assignment_id:
+          type: string
+        total:
+          type: integer
+        passed:
+          type: integer
+        failed:
+          type: integer
+        not_analyzed:
+          type: integer
+        submissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubmissionSummary'
